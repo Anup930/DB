@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise HRMS Database Architecture</title>
+    <style>
+        :root {
+            --primary: #3ecf8e;
+            --primary-light: rgba(62, 207, 142, 0.1);
+            --dark: #0f172a;
+            --slate: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --pk-color: #3b82f6;
+            --fk-color: #f59e0b;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            padding: 20px; 
+            color: #1e293b; 
+            line-height: 1.5;
+        }
+
+        header { 
+            text-align: center;
+            margin-bottom: 40px; 
+            padding: 20px 10px;
+        }
+
+        h1 { 
+            margin: 0; 
+            color: var(--dark); 
+            font-size: 2rem;
+            letter-spacing: -0.025em;
+        }
+
+        header p { color: var(--slate); margin-top: 10px; }
+
+        /* Responsive Grid System */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 24px; 
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Modern Card Design */
+        .table-card {
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column;
+        }
+
+        .table-card:hover { 
+            transform: translateY(-8px); 
+            border-color: var(--primary); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); 
+        }
+
+        .table-header { 
+            background: var(--dark); 
+            color: white; 
+            padding: 16px 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+
+        .table-header span { font-weight: 700; font-size: 1rem; letter-spacing: 0.5px; }
+        
+        /* Info Button Modern */
+        .info-btn {
+            background: rgba(255,255,255,0.1); 
+            color: white; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            border-radius: 8px;
+            width: 28px; height: 28px; 
+            cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; 
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        .info-btn:hover { background: var(--primary); border-color: var(--primary); }
+
+        .column-list { padding: 15px 20px; list-style: none; margin: 0; flex-grow: 1; }
+        
+        .column-list li { 
+            padding: 10px 0; 
+            border-bottom: 1px solid #f1f5f9; 
+            font-size: 0.85rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            color: #334155;
+        }
+
+        .column-list li:last-child { border-bottom: none; }
+
+        /* Next-gen Labels */
+        .badge {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge-pk { background: #eff6ff; color: var(--pk-color); border: 1px solid #dbeafe; }
+        .badge-fk { background: #fffbeb; color: var(--fk-color); border: 1px solid #fef3c7; }
+        .badge-col { background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; }
+
+        /* Modal Enhancements */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px); }
+        .modal-content { 
+            background: white; margin: 5% auto; padding: 32px; 
+            width: 90%; max-width: 550px; border-radius: 24px; position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            animation: modalSlide 0.3s ease-out;
+        }
+        @keyframes modalSlide { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .close-btn { position: absolute; top: 20px; right: 20px; font-size: 28px; cursor: pointer; color: var(--slate); }
+        .modal-title { color: var(--dark); font-size: 1.5rem; margin-bottom: 10px; }
+        .business-logic { background: var(--primary-light); padding: 20px; border-radius: 12px; border-left: 4px solid var(--primary); margin-top: 20px; }
+        .business-logic ul { margin: 0; padding-left: 20px; color: #065f46; font-size: 0.95rem; }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.5rem; }
+            .grid { gap: 16px; }
+            .modal-content { margin: 20% auto; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Database Schema Architecture</h1>
+    <p>17 Enterprise Tables • Relational Mapping • HRMS Core</p>
+</header>
+
+<div class="grid" id="mainGrid"></div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="m-name" class="modal-title"></h2>
+        <p id="m-desc" style="color: var(--slate);"></p>
+        <div class="business-logic">
+            <strong style="display: block; margin-bottom: 8px;">Business Rules:</strong>
+            <ul id="m-logic"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const schema = [
+        { name: "Emp Master", cols: ["emp_id (PK)", "emp_name", "DOB", "Aadhaar", "UAN"], desc: "The foundational table for employee identity.", logic: ["Enforces unique identity via PK", "Central node for Relational Mapping"] },
+        { name: "Sal", cols: ["ID (PK)", "Emp_id (FK)", "Basic", "Gross", "Netpay"], desc: "Financial payroll structures per employee.", logic: ["Automates statutory deduction calculations", "Maintains historical salary increments"] },
+        { name: "Location", cols: ["L_ID (PK)", "Name", "City", "Date"], desc: "Geographic operational sites.", logic: ["Used for geo-fencing biometric logs", "Determines regional holiday applicability"] },
+        { name: "M Table", cols: ["M_id (PK)", "M_name", "Location (FK)", "Attendance"], desc: "Biometric Hardware registration.", logic: ["Filters data based on active machine status", "Maps physical devices to specific office locations"] },
+        { name: "BiometricData", cols: ["id (PK)", "Card_no", "Time", "MID (FK)"], desc: "Raw punch logs from hardware.", logic: ["High-frequency transaction data", "Primary source for automated attendance calculation"] },
+        { name: "Manual Data", cols: ["id (PK)", "Name", "Status", "Remark"], desc: "Admin-level attendance overrides.", logic: ["Ensures audit trails for manual corrections", "Handles missing biometric logs"] },
+        { name: "Shift", cols: ["id (PK)", "Emp_id (FK)", "Mon_In", "Mon_Out"], desc: "Weekly roster management.", logic: ["Enables grace-period settings per employee", "Flexible week-off configuration"] },
+        { name: "Late_master", cols: ["late_id (PK)", "late_name", "deduction"], desc: "Standardized penalty policies.", logic: ["Encapsulates HR policy for punctuality", "Centralized deduction value management"] },
+        { name: "Late_mark", cols: ["id (PK)", "Emp_id (FK)", "late_id (FK)", "date"], desc: "Violation tracking records.", logic: ["Links raw logs to penalty rules", "Flags repeated behavior for HR review"] },
+        { name: "Company", cols: ["Unique ID (PK)", "Company Name"], desc: "Corporate entity master.", logic: ["Facilitates multi-tenant organizational structure"] },
+        { name: "Company Allocated", cols: ["Emp ID (FK)", "Company ID (FK)", "From", "To"], desc: "Employee-to-entity deployment.", logic: ["Tracks internal transfers", "Manages cost-center allocation"] },
+        { name: "Designation", cols: ["Unique ID (PK)", "Designation"], desc: "Job title hierarchy.", logic: ["Standardizes roles for organizational leveling"] },
+        { name: "Department", cols: ["Unique ID (PK)", "Department"], desc: "Functional work groups.", logic: ["Essential for departmental budgeting and reports"] },
+        { name: "Holidays", cols: ["id (PK)", "Date", "Location_id (FK)"], desc: "Regional holiday management.", logic: ["Auto-validates 'Absent' status against calendar"] },
+        { name: "WFH", cols: ["Unique ID (PK)", "EMP ID (FK)", "From", "To"], desc: "Remote work authorization.", logic: ["Overrides machine-location dependency", "Used for digital workplace analytics"] },
+        { name: "Reason", cols: ["Reason_id (PK)", "Reason"], desc: "Categorized action justification.", logic: ["Standardizes exit interview and leave reasons"] },
+        { name: "Join_left", cols: ["emp_id (PK)", "DOJ", "DOL", "Rank"], desc: "Employment lifecycle and auditing.", logic: ["Calculates tenure and attrition rates", "Stores performance benchmarking"] }
+    ];
+
+    const grid = document.getElementById('mainGrid');
+    
+    function getBadgeClass(colName) {
+        if (colName.includes('(PK)')) return 'badge-pk';
+        if (colName.includes('(FK)')) return 'badge-fk';
+        return 'badge-col';
+    }
+
+    function cleanColName(name) {
+        return name.replace('(PK)', '').replace('(FK)', '').trim();
+    }
+
+    schema.forEach((t, i) => {
+        const card = document.createElement('div');
+        card.className = 'table-card';
+        card.innerHTML = `
+            <div class="table-header">
+                <span>${t.name}</span>
+                <button class="info-btn" onclick="openModal(${i})">i</button>
+            </div>
+            <ul class="column-list">
+                ${t.cols.map(c => `
+                    <li>
+                        ${cleanColName(c)} 
+                        <span class="badge ${getBadgeClass(c)}">
+                            ${c.includes('(PK)') ? 'PK' : c.includes('(FK)') ? 'FK' : 'Col'}
+                        </span>
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+        grid.appendChild(card);
+    });
+
+    function openModal(i) {
+        const t = schema[i];
+        document.getElementById('m-name').innerText = t.name;
+        document.getElementById('m-desc').innerText = t.desc;
+        document.getElementById('m-logic').innerHTML = t.logic.map(l => `<li>${l}</li>`).join('');
+        document.getElementById('infoModal').style.display = 'block';
+    }
+
+    function closeModal() { document.getElementById('infoModal').style.display = 'none'; }
+    window.onclick = (e) => { if(e.target == document.getElementById('infoModal')) closeModal(); }
+</script>
+
+</body>
+</html>
